@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -23,3 +25,9 @@ jobs:
         with:
           name: app-unsigned-ipa
           path: app-unsigned.ipa
+      - name: Publish as release asset (downloadable without login)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view build >/dev/null 2>&1 || gh release create build --title "Latest unsigned build" --notes "Rebuilt on every push to main."
+          gh release upload build app-unsigned.ipa --clobber
